@@ -1,0 +1,26 @@
+# Location groups used by the keyword agent to build local keywords.
+# "service in <place>" and "<service> <place>" are generated for each place.
+
+delhi-ncr:
+  label: Delhi NCR
+  places: [Delhi NCR, Delhi, New Delhi, Gurgaon, Gurugram, Noida, Greater Noida, Faridabad, Ghaziabad]
+
+mumbai-mmr:
+  label: Mumbai MMR
+  places: [Mumbai, Navi Mumbai, Thane, Andheri, Powai, Bandra]
+
+bangalore:
+  label: Bangalore
+  places: [Bangalore, Bengaluru, Whitefield, Koramangala, Electronic City, HSR Layout]
+
+tricity:
+  label: Chandigarh Tricity
+  places: [Chandigarh, Mohali, Panchkula, Zirakpur]
+
+haryana:
+  label: Haryana
+  places: [Ambala, Panipat, Karnal, Kurukshetra, Yamunanagar, Gurgaon, Faridabad]
+
+pan-india:
+  label: India
+  places: [India]

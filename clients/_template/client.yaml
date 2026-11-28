@@ -1,0 +1,29 @@
+# Fill this in before running the coordinator.
+client_name: ""
+slug: ""                     # folder name, lowercase-with-dashes
+domain: ""                   # e.g. example.com (no https://)
+openseo_project_id: ""       # from OpenSEO list_projects; leave blank to create one
+platform: ""                 # wordpress | custom-code | shopify | other
+code_repo: ""                # GitHub repo for custom-code sites, e.g. manjeet-blip/client-site
+login_vault_item: ""         # NAME of the password-vault entry, never the password itself
+
+target_location:
+  group: ""                  # e.g. delhi-ncr (see config/locations.yaml), or blank
+  cities: []                 # extra cities, e.g. [Chandigarh, Panchkula]
+  country: India
+  market_code: 2356          # OpenSEO location code (2356 = India)
+  language: en
+
+business:
+  what_they_do: ""
+  core_services: []          # main services/products, e.g. [commercial real estate, office space for lease]
+  ideal_customer: ""
+  competitors: []            # domains, optional
+
+contacts:
+  account_owner: ""          # RSXigital person responsible
+  approver: ""               # who signs off at checkpoints
+
+schedule:
+  content_every_days: 15
+  report_every_days: 14
