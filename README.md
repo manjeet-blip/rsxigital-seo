@@ -1,4 +1,4 @@
-# Rextal SEO
+# RSXigital SEO
 
 Internal SEO pipeline for RSXigital's small-ticket SEO clients. One process, run the same way for every client, with a human approving the risky steps.
 
@@ -39,7 +39,7 @@ URL + target location
 
 1. Copy `clients/_template/` to `clients/<client-slug>/`.
 2. Fill `client.yaml` (domain, location, services, platform, OpenSEO project id).
-3. In Claude Code: `Use rextal-coordinator to start <client-slug>`.
+3. In Claude Code: `Use rsx-seo-coordinator to start <client-slug>`.
 
 ## Rules every agent follows
 
