@@ -8,7 +8,7 @@ code_repo: ""                # GitHub repo for custom-code sites, e.g. manjeet-b
 login_vault_item: ""         # NAME of the password-vault entry, never the password itself
 
 target_location:
-  group: ""                  # e.g. delhi-ncr (see config/locations.yaml), or blank
+  groups: []                 # e.g. [delhi-ncr, bangalore] (see config/locations.yaml)
   cities: []                 # extra cities, e.g. [Chandigarh, Panchkula]
   country: India
   market_code: 2356          # OpenSEO location code (2356 = India)

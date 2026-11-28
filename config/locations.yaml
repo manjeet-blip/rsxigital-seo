@@ -24,3 +24,7 @@ haryana:
 pan-india:
   label: India
   places: [India]
+
+hyderabad:
+  label: Hyderabad
+  places: [Hyderabad, Secunderabad, Gachibowli, Hitech City, Banjara Hills, Jubilee Hills]

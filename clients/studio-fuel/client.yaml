@@ -1,0 +1,28 @@
+client_name: "Studio Fuel"
+slug: "studio-fuel"
+domain: "studiofyul.com"
+openseo_project_id: "28266ac4-3ce5-4c0b-885f-b0d185535317"
+platform: "custom-code"
+code_repo: ""
+login_vault_item: ""
+
+target_location:
+  groups: [delhi-ncr, bangalore, hyderabad]
+  cities: []
+  country: India
+  market_code: 2356
+  language: en
+
+business:
+  what_they_do: "Custom packaging and wedding stationery"
+  core_services: [paper bags, rigid boxes, wax seals, wedding stationery]
+  ideal_customer: ""
+  competitors: []
+
+contacts:
+  account_owner: "Manjeet"
+  approver: "Manjeet"
+
+schedule:
+  content_every_days: 15
+  report_every_days: 14

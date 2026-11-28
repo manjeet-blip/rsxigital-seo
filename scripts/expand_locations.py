@@ -53,8 +53,8 @@ def main():
     groups = load_yaml(ROOT / "config" / "locations.yaml")
     loc = client.get("target_location") or {}
     places = []
-    group = loc.get("group")
-    if group:
+    wanted = loc.get("groups") or ([loc["group"]] if loc.get("group") else [])
+    for group in wanted:
         if group not in groups:
             raise SystemExit(f"Unknown location group '{group}'. Add it to config/locations.yaml")
         places += groups[group]["places"]
