@@ -1,0 +1,497 @@
+<title>Rextal SEO</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: left rail (new audit + history), right work area (progress, then report). Stacks on phones. */
+:root{
+  --bg:#F3F5F9; --surface:#FFFFFF; --line:#DCE1EA; --fg:#141A26; --muted:#5B6578;
+  --accent:#2346D8; --accent-soft:#E6EBFD; --on-accent:#FFFFFF;
+  --hi:#C2361F; --hi-soft:#FBE7E3; --mid:#A86400; --mid-soft:#FCEFD9; --lo:#3D6B4F; --lo-soft:#E2F0E6;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E121A; --surface:#161C27; --line:#283143; --fg:#E7EBF2; --muted:#98A3B7;
+  --accent:#7C95FF; --accent-soft:#1E2747; --on-accent:#0E121A;
+  --hi:#FF8A73; --hi-soft:#3A1E19; --mid:#F2B24E; --mid-soft:#33270F; --lo:#7FC497; --lo-soft:#16291D; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E121A; --surface:#161C27; --line:#283143; --fg:#E7EBF2; --muted:#98A3B7;
+  --accent:#7C95FF; --accent-soft:#1E2747; --on-accent:#0E121A;
+  --hi:#FF8A73; --hi-soft:#3A1E19; --mid:#F2B24E; --mid-soft:#33270F; --lo:#7FC497; --lo-soft:#16291D; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:340px minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:860px){.wrap{grid-template-columns:1fr}}
+header.top{max-width:1180px;margin:0 auto 20px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+header.top h1{font-size:28px;letter-spacing:-.01em}
+header.top span{color:var(--muted);font-size:14px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
+.stack{display:flex;flex-direction:column;gap:14px}
+label{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);display:block;margin-bottom:6px}
+input[type=text],textarea,select{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+textarea{min-height:84px;resize:vertical}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hint{font-size:12.5px;color:var(--muted);margin-top:5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 13px var(--body);border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:999px;padding:5px 11px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn{font:600 15px var(--body);border:0;border-radius:8px;padding:11px 16px;cursor:pointer;background:var(--accent);color:var(--on-accent)}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line);font-weight:500;font-size:14px;padding:8px 12px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.hist button{all:unset;cursor:pointer;display:block;width:100%;padding:9px 4px;border-top:1px solid var(--line)}
+.hist button:hover .d{color:var(--accent)}
+.hist .d{font-weight:600}
+.hist .m{font-size:12.5px;color:var(--muted)}
+.hist button[aria-current="true"] .d{color:var(--accent)}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.steps li{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);margin-top:4px}
+.steps li[data-s="run"] .dot{border-color:var(--accent);border-top-color:transparent;animation:spin .9s linear infinite}
+.steps li[data-s="done"] .dot{background:var(--lo);border-color:var(--lo)}
+.steps li[data-s="warn"] .dot{background:var(--mid);border-color:var(--mid)}
+.steps li[data-s="fail"] .dot{background:var(--hi);border-color:var(--hi)}
+.steps .t{font-weight:500}.steps .n{font-size:13px;color:var(--muted)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.steps li[data-s="run"] .dot{animation:none;background:var(--accent-soft)}}
+.empty{padding:28px 6px;color:var(--muted)}
+.empty h2{color:var(--fg);font-size:22px;margin-bottom:8px}
+.empty ol{margin:10px 0 0;padding-left:20px}
+.rhead{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.score{font:700 44px/1 var(--display);font-variant-numeric:tabular-nums}
+.score small{font-size:16px;color:var(--muted);font-weight:500}
+.rhead .meta{flex:1;min-width:200px}
+.rhead h2{font-size:24px}
+.sub{color:var(--muted);font-size:13.5px}
+section.rs{margin-top:26px}
+section.rs h3{font-size:17px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.pill{font:600 11.5px var(--body);text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;border-radius:999px}
+.p-High,.p-fail{background:var(--hi-soft);color:var(--hi)}
+.p-Medium,.p-partial{background:var(--mid-soft);color:var(--mid)}
+.p-Low,.p-pass{background:var(--lo-soft);color:var(--lo)}
+.p-new{background:var(--accent-soft);color:var(--accent)}
+.p-existing{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.url{font-family:var(--mono);font-size:12.5px;word-break:break-all;color:var(--muted)}
+.issue{border-left:3px solid var(--line);padding:10px 12px;background:var(--bg);border-radius:0 8px 8px 0;display:flex;flex-direction:column;gap:4px}
+.issue.High{border-color:var(--hi)}.issue.Medium{border-color:var(--mid)}.issue.Low{border-color:var(--lo)}
+.issue .h{font-weight:600}
+.issue .fix{font-size:14px}.issue .fix b{color:var(--muted);font-weight:600}
+.issues{display:flex;flex-direction:column;gap:8px}
+ul.plain{margin:0;padding-left:20px}
+.note{background:var(--mid-soft);color:var(--fg);border-radius:8px;padding:10px 12px;font-size:14px}
+.err{background:var(--hi-soft);color:var(--fg);border-radius:8px;padding:10px 12px;font-size:14px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+</style>
+
+<header class="top"><h1>Rextal SEO</h1><span>RSXigital internal audit tool</span></header>
+
+<div class="wrap">
+  <aside class="stack">
+    <form id="f" class="panel stack" novalidate>
+      <div>
+        <label for="url">Website</label>
+        <input id="url" type="text" inputmode="url" autocomplete="off" placeholder="studiofyul.com" required>
+      </div>
+      <div>
+        <label id="loclbl">Target locations</label>
+        <div class="chips" id="chips" role="group" aria-labelledby="loclbl"></div>
+        <input id="loc-extra" type="text" placeholder="Other cities, comma separated" style="margin-top:8px">
+      </div>
+      <div>
+        <label for="kw">Existing keywords <span style="text-transform:none;letter-spacing:0;font-weight:400">(optional)</span></label>
+        <textarea id="kw" placeholder="One per line, e.g.&#10;rigid box manufacturer&#10;custom paper bags"></textarea>
+      </div>
+      <div>
+        <label for="pages">Pages to crawl</label>
+        <select id="pages"><option value="50">Up to 50</option><option value="100" selected>Up to 100</option><option value="200">Up to 200</option><option value="500">Up to 500</option></select>
+      </div>
+      <div class="row">
+        <button class="btn" id="go" type="submit">Run audit</button>
+        <button class="btn ghost" id="stop" type="button" hidden>Stop</button>
+      </div>
+      <p class="hint" id="caps-note"></p>
+    </form>
+
+    <div class="panel">
+      <label>Past audits</label>
+      <ul class="hist" id="hist"><li class="hint" id="hist-empty">Audits you run appear here for the whole team.</li></ul>
+    </div>
+  </aside>
+
+  <main class="panel" id="main" aria-live="polite">
+    <div class="empty" id="empty">
+      <h2>Audit a client site in one run</h2>
+      <p>Enter the website, pick the cities the client sells in, and add any keywords they already target. Rextal SEO then:</p>
+      <ol>
+        <li>Crawls the site through OpenSEO and reads every page's titles, descriptions, headings and errors.</li>
+        <li>Pulls search volumes for the client's products in each chosen city.</li>
+        <li>Checks every page against the RSXigital website standard: focus keyword in title, H1, description and opening, simple English, no prices.</li>
+        <li>Writes a prioritised report with exact fixes, missing city pages and a keyword plan.</li>
+      </ol>
+      <p>A full run takes 3 to 8 minutes, mostly the crawl.</p>
+    </div>
+    <div id="progress" hidden>
+      <h2 style="font-size:20px;margin-bottom:14px" id="ptitle">Running audit</h2>
+      <ol class="steps" id="steps"></ol>
+    </div>
+    <div id="report" hidden></div>
+  </main>
+</div>
+
+<script>
+const SERVER = "RSX OpenSEO";
+const LOCATIONS = {
+  "Delhi NCR": ["Delhi NCR","Delhi","Gurgaon","Noida","Faridabad","Ghaziabad"],
+  "Bangalore": ["Bangalore","Bengaluru"],
+  "Hyderabad": ["Hyderabad","Secunderabad"],
+  "Mumbai": ["Mumbai","Navi Mumbai","Thane"],
+  "Pune": ["Pune"],
+  "Chennai": ["Chennai"],
+  "Kolkata": ["Kolkata"],
+  "Ahmedabad": ["Ahmedabad"],
+  "Chandigarh": ["Chandigarh","Mohali","Panchkula"],
+  "Pan India": ["India"]
+};
+const STANDARD = `RSXigital website standard (check every page against it):
+- One focus keyword per page, present in the title, H1, meta description, opening paragraph and at least one subheading. Never miss the focus keyword.
+- Content is humanised, simple English, no AI jargon, written for both Google and AI search: direct answers, plain structure, specific facts, FAQs.
+- Never state upfront prices; quotes come after requirements are understood.
+- No blanket "we don't guarantee rankings" lines; say timelines and traffic projections are shared after a review.
+- Mobile responsive, clear hierarchy, one primary action per section, readable type, good contrast.
+- SEO is aggressive but within Google's guidelines.`;
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let mcp = null, sample = null, db = null, downloads = null, userApi = null;
+let ctl = null, current = null, unsubHist = null;
+
+/* location chips */
+const picked = new Set(["Delhi NCR"]);
+for (const name of Object.keys(LOCATIONS)) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip"; b.textContent = name;
+  b.setAttribute("aria-pressed", picked.has(name));
+  b.onclick = () => { picked.has(name) ? picked.delete(name) : picked.add(name); b.setAttribute("aria-pressed", picked.has(name)); };
+  $("#chips").append(b);
+}
+
+function cleanDomain(v){
+  let d = String(v||"").trim().toLowerCase().replace(/^[a-z]+:\/\//,"").replace(/^www\./,"");
+  return d.split(/[\/?#\s]/)[0];
+}
+function places(){
+  const out = [];
+  for (const n of picked) out.push(...LOCATIONS[n]);
+  for (const c of $("#loc-extra").value.split(",").map(s=>s.trim()).filter(Boolean)) out.push(c);
+  return [...new Set(out)];
+}
+function locLabel(){ return [...picked, ...$("#loc-extra").value.split(",").map(s=>s.trim()).filter(Boolean)].join(", "); }
+
+/* progress */
+const STEP_DEFS = [
+  ["project","Find the client in OpenSEO"],
+  ["crawl","Crawl the website"],
+  ["read","Read pages and issues"],
+  ["products","Work out products and services"],
+  ["volumes","Pull keyword volumes for each city"],
+  ["write","Write the audit report"],
+  ["save","Save to past audits"]
+];
+function resetSteps(){
+  $("#steps").innerHTML = STEP_DEFS.map(([id,t]) => `<li id="s-${id}" data-s="wait"><span class="dot"></span><div><div class="t">${esc(t)}</div><div class="n"></div></div></li>`).join("");
+}
+function step(id, state, note){
+  const li = $("#s-"+id); if (!li) return;
+  li.dataset.s = state;
+  if (note !== undefined) li.querySelector(".n").textContent = note;
+}
+
+/* connector helpers */
+function errText(e){
+  const c = e && e.code;
+  if (c === "server_not_connected") return `Add the ${SERVER} connector in claude.ai Settings → Connectors, then run again.`;
+  if (c === "needs_reauth") return `Reconnect ${SERVER} in claude.ai Settings → Connectors, then run again.`;
+  if (c === "not_in_manifest") return `OpenSEO access is turned off for this page. Allow it from the page's permissions menu, then run again.`;
+  if (c === "selection_required") return `Choose which ${SERVER} connector to use when claude.ai asks, then run again.`;
+  if (c === "approval_required") return `This step needs your approval. Run again and choose Allow when asked.`;
+  if (c === "blocked_by_policy") return `Your organization blocks this OpenSEO tool.`;
+  if (c === "server_unavailable") return `OpenSEO did not answer. Check the server is running, then run again.`;
+  if (c === "tool_error") return `OpenSEO reported: ${String(e.message||"").slice(0,300)}`;
+  return `Something failed (${c||"unknown"}): ${String(e && e.message || "").slice(0,200)}`;
+}
+async function call(tool, input){
+  const r = await mcp.callTool(SERVER, tool, input, {cache:false});
+  const p = r.payload;
+  return typeof p === "string" ? p : JSON.stringify(p ?? r.content?.map(b=>b.text).join("\n") ?? "");
+}
+const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+const sleep = (ms, signal) => new Promise((res, rej) => {
+  const t = setTimeout(res, ms);
+  signal?.addEventListener("abort", () => { clearTimeout(t); rej({code:"cancelled"}); }, {once:true});
+});
+
+/* main run */
+$("#f").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const domain = cleanDomain($("#url").value);
+  if (!domain || !domain.includes(".")) { $("#url").focus(); $("#caps-note").textContent = "Enter a website like example.com."; return; }
+  if (!picked.size && !$("#loc-extra").value.trim()) { $("#caps-note").textContent = "Pick at least one location."; return; }
+  if (!mcp || !sample) { $("#caps-note").textContent = "This page needs the OpenSEO connector and Claude access. Open it in claude.ai."; return; }
+  $("#caps-note").textContent = "";
+  const existing = $("#kw").value.split(/\n|,/).map(s=>s.trim().toLowerCase()).filter(Boolean).slice(0,100);
+  const maxPages = Number($("#pages").value);
+  ctl = new AbortController();
+  const signal = ctl.signal;
+  $("#go").disabled = true; $("#stop").hidden = false;
+  $("#empty").hidden = true; $("#report").hidden = true; $("#progress").hidden = false;
+  $("#ptitle").textContent = "Auditing " + domain;
+  resetSteps();
+  const blockers = [];
+  try {
+    /* 1 project */
+    step("project","run");
+    let projectId = null;
+    const list = await call("list_projects", {});
+    for (const line of list.split("\n")) {
+      const m = line.match(UUID);
+      if (m && line.toLowerCase().includes("(" + domain + ")")) { projectId = m[0]; break; }
+    }
+    if (!projectId) {
+      const made = await call("create_project", {name: domain, domain, locationCode: 2356, languageCode: "en"});
+      projectId = (made.match(UUID) || [])[0];
+      if (!projectId) throw {code:"tool_error", message:"Could not create the OpenSEO project."};
+      step("project","done","Created a new OpenSEO project");
+    } else step("project","done","Found existing project");
+    if (signal.aborted) throw {code:"cancelled"};
+
+    /* 2 crawl */
+    step("crawl","run","Starting crawl");
+    const started = await call("run_site_audit", {projectId, url: "https://" + domain, maxPages});
+    const auditId = (started.match(UUID) || [])[0];
+    let status = "", t0 = Date.now();
+    for (;;) {
+      await sleep(6000, signal);
+      status = await call("get_audit_status", auditId ? {projectId, auditId} : {projectId});
+      const pm = status.match(/(\d+)\/(\d+) pages/);
+      step("crawl","run", pm ? `${pm[1]} of ${pm[2]} pages crawled` : "Crawling");
+      if (/completed|failed/i.test(status.split("—")[0] || status)) break;
+      if (Date.now() - t0 > 25*60*1000) { blockers.push("The crawl took over 25 minutes and was not waited on; results cover pages crawled so far."); break; }
+    }
+    const failed = /failed/i.test(status.split("—")[0] || "");
+    step("crawl", failed ? "warn" : "done", failed ? "Crawl stopped early; using pages it reached" : "Crawl finished");
+
+    /* 3 read */
+    step("read","run");
+    const idArgs = auditId ? {projectId, auditId} : {projectId};
+    const [issuesTxt, pagesTxt] = await Promise.all([
+      call("get_audit_issues", {...idArgs, limit: 300}),
+      call("get_audit_pages", {...idArgs, limit: 300})
+    ]);
+    const pageCount = (pagesTxt.match(/https?:\/\//g) || []).length;
+    step("read","done", `${pageCount} pages read`);
+    if (signal.aborted) throw {code:"cancelled"};
+
+    /* 4 products */
+    step("products","run");
+    let products = [];
+    try {
+      products = await sample.json(
+        `From these crawled page titles and descriptions of ${domain}, list the client's core products or services as short search phrases people would type (2-4 words, lowercase, no brand names). Include anything in this list of existing keywords that is a product: ${JSON.stringify(existing)}. Reply with only a JSON array of at most 8 strings.\n\n${pagesTxt.slice(0, 40000)}`,
+        {modelTier:"quick", signal});
+      products = (Array.isArray(products) ? products : []).map(String).map(s=>s.trim().toLowerCase()).filter(Boolean).slice(0,8);
+    } catch(e) { if (e.code === "cancelled") throw e; }
+    step("products", products.length ? "done" : "warn", products.length ? products.join(", ") : "Could not work them out; using your keywords only");
+
+    /* 5 volumes */
+    step("volumes","run");
+    const cities = places();
+    const seeds = new Set(existing);
+    for (const p of products) {
+      seeds.add(p); seeds.add(p + " manufacturer");
+      for (const c of cities) { const lc = c.toLowerCase(); if (lc === "india") { seeds.add(p + " india"); continue; } seeds.add(p + " in " + lc); seeds.add(p + " " + lc); }
+    }
+    const kwList = [...seeds].filter(k => k.length <= 80).slice(0, 700);
+    let volumesTxt = "";
+    try {
+      volumesTxt = await call("get_keyword_metrics", {projectId, keywords: kwList, locationCode: 2356, languageCode: "en", includeMonthlyTrends: false});
+      step("volumes","done", `${kwList.length} keywords checked`);
+    } catch(e) {
+      if (e.code === "cancelled") throw e;
+      const msg = String(e.message || "");
+      const why = /whitelist/i.test(msg) ? "DataForSEO blocked the request: the OpenSEO server's IP is not whitelisted at app.dataforseo.com/api-access." : errText(e);
+      blockers.push("Keyword volumes not available. " + why);
+      step("volumes","warn", "Skipped: " + why);
+    }
+    if (signal.aborted) throw {code:"cancelled"};
+
+    /* 6 write */
+    step("write","run","Claude is reviewing the data (about a minute)");
+    const prompt = `You are a senior SEO auditor at RSXigital, an Indian digital agency. Write an SEO audit for ${domain}.
+
+Target locations: ${locLabel()} (cities: ${cities.join(", ")}).
+Client's existing target keywords: ${existing.length ? existing.join(", ") : "none given"}.
+Core products found on the site: ${products.join(", ") || "unknown"}.
+
+${STANDARD}
+
+Rules for the report:
+- Simple English a business owner understands. No jargon, no AI words, no prices.
+- Every issue gives the affected URLs and an exact fix someone can do without asking questions.
+- Prioritise: High = blocks indexing or ranking, or a core product/target city has no page. Medium = weakens ranking. Low = polish.
+- Check each product against each target city. If a product has no page for a city, add a location gap with a suggested URL.
+- For the keyword plan, use search volumes ONLY from the keyword data below. If no keyword data, set volume to null. Never invent numbers.
+- One main keyword per page. Never map one main keyword to two pages.
+- The crawl data does not show schema, robots.txt or llms.txt. Put those in ai_readiness with status "check" and say what to verify.
+- Score is your 0-100 judgement of how ready the site is to rank in the target cities.
+
+Reply with only JSON in exactly this shape:
+{"score":72,"summary":"2-3 sentences","top_problems":["max 3 short lines"],
+"issues":[{"priority":"High|Medium|Low","issue":"","why":"","urls":["https://..."],"fix":""}],
+"website_standard":[{"page":"https://...","focus_keyword":"","title":"pass|fail|partial","h1":"pass|fail|partial","meta":"pass|fail|partial","note":""}],
+"location_gaps":[{"product":"","city":"","suggested_url":"/..."}],
+"keyword_plan":[{"page":"/url or NEW /url","status":"existing|new","main_keyword":"","volume":null,"city":"","supporting":["",""]}],
+"ai_readiness":[{"check":"","status":"pass|fail|check","fix":""}],
+"next_steps":["ordered, max 6"]}
+
+Keep website_standard to the 15 most important pages. Keep keyword_plan to at most 30 rows.
+
+CRAWLED PAGES:
+${pagesTxt.slice(0, 70000)}
+
+ISSUES FOUND BY THE CRAWLER:
+${issuesTxt.slice(0, 40000)}
+
+KEYWORD DATA:
+${volumesTxt ? volumesTxt.slice(0, 60000) : "Not available."}`;
+    const report = await sample.json(prompt, {modelTier:"complex", signal});
+    if (!report || typeof report !== "object") throw {code:"invalid_json", message:"The report came back empty."};
+    report.blockers = blockers;
+    step("write","done");
+
+    /* 7 save */
+    const rec = {domain, locations: locLabel(), keywords: existing, products, pages: pageCount, createdAt: Date.now(), report};
+    step("save","run");
+    try {
+      if (db) {
+        const id = domain.replace(/[^a-z0-9]+/g,"-") + "-" + Date.now();
+        await db.collection("reports").doc(id).set(rec);
+        rec.id = id;
+        step("save","done");
+      } else step("save","warn","Saving is not available in this view");
+    } catch(e) { step("save","warn","Could not save: " + (e.code || "error")); }
+    current = rec;
+    renderReport(rec);
+  } catch(e) {
+    if (e && e.code === "cancelled") { $("#ptitle").textContent = "Audit stopped"; }
+    else {
+      const li = $("#steps li[data-s='run']");
+      if (li) step(li.id.slice(2), "fail", (e && e.code && !e.code.startsWith("invalid")) ? errText(e) : (e?.code === "invalid_json" ? "Claude's report could not be read. Run again." : errText(e)));
+      $("#ptitle").textContent = "Audit could not finish";
+    }
+  } finally {
+    $("#go").disabled = false; $("#stop").hidden = true; ctl = null;
+  }
+});
+$("#stop").onclick = () => ctl?.abort();
+
+/* report rendering */
+function pill(v, cls){ return `<span class="pill p-${esc(cls ?? v)}">${esc(v)}</span>`; }
+function renderReport(rec){
+  const r = rec.report || {};
+  const d = new Date(rec.createdAt);
+  const issues = Array.isArray(r.issues) ? r.issues : [];
+  const order = {High:0, Medium:1, Low:2};
+  issues.sort((a,b) => (order[a.priority] ?? 3) - (order[b.priority] ?? 3));
+  const count = p => issues.filter(i => i.priority === p).length;
+  let h = `<div class="rhead"><div class="score">${esc(Math.round(Number(r.score)||0))}<small>/100</small></div>
+    <div class="meta"><h2>${esc(rec.domain)}</h2><div class="sub">${esc(rec.locations)} · ${esc(d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}))} · ${esc(rec.pages)} pages · ${count("High")} high, ${count("Medium")} medium, ${count("Low")} low</div></div></div>
+    <p>${esc(r.summary)}</p>`;
+  if (Array.isArray(r.blockers) && r.blockers.length) h += r.blockers.map(b => `<p class="note">${esc(b)}</p>`).join("");
+  if (r.top_problems?.length) h += `<section class="rs"><h3>Biggest problems</h3><ul class="plain">${r.top_problems.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></section>`;
+  if (issues.length) h += `<section class="rs"><h3>Fixes, in priority order</h3><div class="issues">${issues.map(i => `
+    <div class="issue ${esc(i.priority)}"><div class="row">${pill(i.priority)}<span class="h">${esc(i.issue)}</span></div>
+    ${i.why ? `<div class="sub">${esc(i.why)}</div>` : ""}
+    <div class="fix"><b>Fix:</b> ${esc(i.fix)}</div>
+    ${(i.urls||[]).length ? `<div class="url">${(i.urls||[]).slice(0,8).map(esc).join("<br>")}${i.urls.length>8?`<br>+${i.urls.length-8} more`:""}</div>` : ""}</div>`).join("")}</div></section>`;
+  if (r.location_gaps?.length) h += `<section class="rs"><h3>Missing city pages</h3><div class="tbl"><table><thead><tr><th>Product</th><th>City</th><th>Suggested URL</th></tr></thead><tbody>${r.location_gaps.map(g=>`<tr><td>${esc(g.product)}</td><td>${esc(g.city)}</td><td class="url">${esc(g.suggested_url)}</td></tr>`).join("")}</tbody></table></div></section>`;
+  if (r.keyword_plan?.length) h += `<section class="rs"><h3>Keyword plan</h3><div class="tbl"><table><thead><tr><th>Page</th><th></th><th>Main keyword</th><th>Volume</th><th>City</th><th>Supporting</th></tr></thead><tbody>${r.keyword_plan.map(k=>`<tr><td class="url">${esc(k.page)}</td><td>${pill(k.status)}</td><td>${esc(k.main_keyword)}</td><td class="num">${k.volume==null?"–":esc(Number(k.volume).toLocaleString("en-IN"))}</td><td>${esc(k.city)}</td><td>${esc((k.supporting||[]).join(", "))}</td></tr>`).join("")}</tbody></table></div></section>`;
+  if (r.website_standard?.length) h += `<section class="rs"><h3>Website standard check</h3><div class="tbl"><table><thead><tr><th>Page</th><th>Focus keyword</th><th>Title</th><th>H1</th><th>Meta</th><th>Note</th></tr></thead><tbody>${r.website_standard.map(w=>`<tr><td class="url">${esc(w.page)}</td><td>${esc(w.focus_keyword)}</td><td>${pill(w.title)}</td><td>${pill(w.h1)}</td><td>${pill(w.meta)}</td><td>${esc(w.note)}</td></tr>`).join("")}</tbody></table></div></section>`;
+  if (r.ai_readiness?.length) h += `<section class="rs"><h3>AI search readiness</h3><div class="tbl"><table><thead><tr><th>Check</th><th>Status</th><th>Fix</th></tr></thead><tbody>${r.ai_readiness.map(a=>`<tr><td>${esc(a.check)}</td><td>${pill(a.status, a.status==="check"?"partial":a.status)}</td><td>${esc(a.fix)}</td></tr>`).join("")}</tbody></table></div></section>`;
+  if (r.next_steps?.length) h += `<section class="rs"><h3>Next steps</h3><ol class="plain">${r.next_steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol></section>`;
+  h += `<div class="toolbar"><button class="btn ghost" id="dl" type="button">Download report (.md)</button><button class="btn ghost" id="cp" type="button">Copy as text</button><span class="hint" id="tb-note"></span></div>`;
+  const el = $("#report"); el.innerHTML = h; el.hidden = false;
+  $("#progress").hidden = true; $("#empty").hidden = true;
+  $("#dl").hidden = !downloads;
+  $("#dl").onclick = async () => {
+    try { await downloads.save({filename: `seo-audit-${rec.domain}-${new Date(rec.createdAt).toISOString().slice(0,10)}.md`, data: toMarkdown(rec)}); $("#tb-note").textContent = "Saved."; }
+    catch(e){ $("#tb-note").textContent = e?.code === "cancelled" || e?.code === "declined" ? "" : "Download did not start."; }
+  };
+  $("#cp").onclick = async () => {
+    try { await navigator.clipboard.writeText(toMarkdown(rec)); $("#tb-note").textContent = "Copied."; }
+    catch { $("#tb-note").textContent = "Copy is blocked here. Use Download instead."; }
+  };
+  document.querySelectorAll(".hist button").forEach(b => b.setAttribute("aria-current", b.dataset.id === rec.id));
+}
+function toMarkdown(rec){
+  const r = rec.report || {}, L = [];
+  const row = a => "| " + a.map(x => String(x ?? "").replace(/\|/g,"/").replace(/\n/g," ")).join(" | ") + " |";
+  L.push(`# SEO Audit: ${rec.domain}`, "", `${rec.locations} · ${new Date(rec.createdAt).toLocaleDateString("en-IN")} · Score ${r.score}/100`, "", r.summary || "", "");
+  (r.blockers||[]).forEach(b => L.push(`> ${b}`, ""));
+  if (r.top_problems?.length){ L.push("## Biggest problems"); r.top_problems.forEach(p=>L.push("- "+p)); L.push(""); }
+  for (const p of ["High","Medium","Low"]) {
+    const xs = (r.issues||[]).filter(i=>i.priority===p); if (!xs.length) continue;
+    L.push(`## ${p} priority`, row(["Issue","Why","URLs","Fix"]), row(["---","---","---","---"]));
+    xs.forEach(i => L.push(row([i.issue, i.why, (i.urls||[]).join(" "), i.fix]))); L.push("");
+  }
+  if (r.location_gaps?.length){ L.push("## Missing city pages", row(["Product","City","Suggested URL"]), row(["---","---","---"])); r.location_gaps.forEach(g=>L.push(row([g.product,g.city,g.suggested_url]))); L.push(""); }
+  if (r.keyword_plan?.length){ L.push("## Keyword plan", row(["Page","Status","Main keyword","Volume","City","Supporting"]), row(["---","---","---","---","---","---"])); r.keyword_plan.forEach(k=>L.push(row([k.page,k.status,k.main_keyword,k.volume ?? "",k.city,(k.supporting||[]).join(", ")]))); L.push(""); }
+  if (r.website_standard?.length){ L.push("## Website standard check", row(["Page","Focus keyword","Title","H1","Meta","Note"]), row(["---","---","---","---","---","---"])); r.website_standard.forEach(w=>L.push(row([w.page,w.focus_keyword,w.title,w.h1,w.meta,w.note]))); L.push(""); }
+  if (r.ai_readiness?.length){ L.push("## AI search readiness", row(["Check","Status","Fix"]), row(["---","---","---"])); r.ai_readiness.forEach(a=>L.push(row([a.check,a.status,a.fix]))); L.push(""); }
+  if (r.next_steps?.length){ L.push("## Next steps"); r.next_steps.forEach((s,i)=>L.push(`${i+1}. ${s}`)); }
+  return L.join("\n");
+}
+
+/* history */
+function renderHist(docs){
+  const ul = $("#hist");
+  ul.querySelectorAll("li.h").forEach(n => n.remove());
+  $("#hist-empty").hidden = docs.length > 0;
+  for (const d of docs) {
+    const v = d.data ? d.data() : d;
+    const li = document.createElement("li"); li.className = "h";
+    const b = document.createElement("button"); b.type = "button"; b.dataset.id = d.id;
+    const t = document.createElement("div"); t.className = "d"; t.textContent = v.domain;
+    const m = document.createElement("div"); m.className = "m";
+    m.textContent = `${new Date(v.createdAt).toLocaleDateString("en-IN",{day:"numeric",month:"short"})} · ${v.locations} · score ${Math.round(Number(v.report?.score)||0)}`;
+    b.append(t, m);
+    b.onclick = () => { current = {...v, id: d.id}; renderReport(current); };
+    li.append(b); ul.append(li);
+  }
+}
+
+/* boot */
+(async () => {
+  const c = window.claude;
+  if (!c?.use) { $("#caps-note").textContent = "Open this page in claude.ai to run audits."; return; }
+  [mcp, sample, db, downloads] = await Promise.all([c.use("mcp"), c.use("sample"), c.use("db"), c.use("downloads")]);
+  if (!mcp) $("#caps-note").textContent = "OpenSEO is not available in this view, so audits cannot run here. Past audits can still be read.";
+  else if (!sample) $("#caps-note").textContent = "Claude is not available in this view, so reports cannot be written here.";
+  if (db) {
+    const timer = setTimeout(() => { $("#hist-empty").textContent = "Past audits are taking a while to load."; }, 10000);
+    try {
+      unsubHist = db.collection("reports").orderBy("createdAt","desc").limit(30).onSnapshot(snap => {
+        clearTimeout(timer);
+        const docs = snap.docs || [];
+        renderHist(docs);
+      }, () => { clearTimeout(timer); $("#hist-empty").textContent = "Past audits could not be loaded."; });
+    } catch { clearTimeout(timer); }
+  } else $("#hist-empty").textContent = "Past audits are not available in this view.";
+})();
+</script>
